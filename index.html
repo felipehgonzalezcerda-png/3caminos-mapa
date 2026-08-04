@@ -26,13 +26,43 @@
   .leaflet-popup-content { font-size:13px; line-height:1.5; }
   .leaflet-popup-content b { color:#8a5a00; }
   .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; color:#fff; margin-top:4px;}
+  #routeSection { margin-top:22px; padding-top:16px; border-top:1px solid #333; }
+  #routeSection h2 { font-size:14px; color:#f5c518; margin:0 0 10px 0; }
+  #routeSection .hint { font-size:11px; color:#999; margin-bottom:10px; line-height:1.4; }
+  #genRouteBtn { width:100%; padding:9px; border-radius:6px; border:none; background:#2e7d32; color:#fff; font-weight:600; cursor:pointer; font-size:13px; }
+  #genRouteBtn:hover { background:#388e3c; }
+  #gmapsBtn { width:100%; padding:9px; border-radius:6px; border:none; background:#1a73e8; color:#fff; font-weight:600; cursor:pointer; font-size:13px; margin-top:8px; display:none; }
+  #gmapsBtn:hover { background:#1765cc; }
+  #clearRouteBtn { width:100%; padding:7px; border-radius:6px; border:1px solid #555; background:transparent; color:#ccc; cursor:pointer; font-size:12px; margin-top:8px; display:none; }
+  #routeSummary { font-size:12px; color:#ccc; margin-top:10px; display:none; background:#2a2a30; border-radius:8px; padding:8px 10px; }
+  #routeList { list-style:none; margin:10px 0 0 0; padding:0; max-height:260px; overflow-y:auto; }
+  #routeList li { font-size:12px; color:#ddd; background:#2a2a30; border-radius:6px; padding:6px 8px; margin-bottom:5px; display:flex; gap:8px; align-items:flex-start; }
+  #routeList .num { background:#2e7d32; color:#fff; border-radius:50%; width:18px; height:18px; min-width:18px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; margin-top:1px; }
+  #routeList .name { font-weight:600; color:#fff; }
+  #routeList .addr { color:#999; font-size:11px; }
+
+  #clientSection { margin-top:22px; padding-top:16px; border-top:1px solid #333; }
+  #clientSection h2 { font-size:14px; color:#1a73e8; margin:0 0 10px 0; }
+  #clientSection .hint { font-size:11px; color:#999; margin-bottom:10px; line-height:1.4; }
+  .filter-group input[type=text] { width:100%; padding:6px; border-radius:6px; border:1px solid #444; background:#2a2a30; color:#eee; font-size:13px; box-sizing:border-box; }
+  #addClientBtn { width:100%; padding:9px; border-radius:6px; border:none; background:#1a73e8; color:#fff; font-weight:600; cursor:pointer; font-size:13px; }
+  #addClientBtn:hover { background:#1765cc; }
+  #clientForm { margin-top:10px; background:#2a2a30; border-radius:8px; padding:10px; }
+  #saveClientBtn { width:100%; padding:8px; border-radius:6px; border:none; background:#2e7d32; color:#fff; font-weight:600; cursor:pointer; font-size:12px; margin-top:4px; }
+  #cancelClientBtn { width:100%; padding:6px; border-radius:6px; border:1px solid #555; background:transparent; color:#ccc; cursor:pointer; font-size:11px; margin-top:6px; }
+  #clientCount { font-size:11px; color:#999; margin-top:8px; }
+  #clientList { list-style:none; padding:0; margin:8px 0; max-height:180px; overflow-y:auto; }
+  #clientList li { display:flex; justify-content:space-between; align-items:center; background:#2a2a30; border-radius:6px; padding:5px 8px; margin-bottom:4px; font-size:12px; color:#ddd; }
+  #clientList button.delClientBtn { background:none; border:none; color:#e63946; cursor:pointer; font-size:14px; font-weight:700; padding:0 4px; }
+  #exportClientsBtn, #importClientsBtn { width:100%; padding:7px; border-radius:6px; border:1px solid #555; background:transparent; color:#ccc; cursor:pointer; font-size:12px; margin-top:6px; }
+  #exportClientsBtn:hover, #importClientsBtn:hover { background:#2a2a30; }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="sidebar">
     <h1>3 Caminos</h1>
-    <div class="subtitle">Mapa de puntos de venta de cerveza artesanal en Chile — base consolidada de 4 fuentes</div>
+    <div class="subtitle">Mapa de puntos de venta de cerveza artesanal en Chile — base consolidada de 8 fuentes</div>
 
     <div id="stats">Mostrando <b id="countShown">0</b> de <b id="countTotal">0</b> puntos</div>
 
@@ -64,6 +94,59 @@
       <div class="legend-item"><span class="dot" style="background:#f4a300"></span> Media</div>
       <div class="legend-item"><span class="dot" style="background:#6c757d"></span> Baja</div>
       <div class="legend-item"><span class="dot" style="background:#3a3a3a"></span> Fuera de RM</div>
+    </div>
+
+    <div id="routeSection">
+      <h2>🚗 Planificar ruta de visitas en auto</h2>
+      <div class="hint">Elige una comuna y genera una ruta optimizada (orden de visita sugerido) para recorrer en auto. Luego ábrela directo en Google Maps con navegación paso a paso.</div>
+      <div class="filter-group">
+        <label>Comuna a visitar</label>
+        <select id="rComuna"><option value="">Selecciona una comuna</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Prioridad mínima</label>
+        <select id="rPrioridad">
+          <option value="">Todas</option>
+          <option value="Alta">Solo Alta</option>
+          <option value="AltaMedia">Alta + Media</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Máximo de visitas en la ruta</label>
+        <select id="rMax">
+          <option value="8">8 (medio día)</option>
+          <option value="15" selected>15 (día completo)</option>
+          <option value="20">20</option>
+          <option value="9999">Todos los puntos de la comuna</option>
+        </select>
+      </div>
+      <button id="genRouteBtn">Generar ruta</button>
+      <button id="gmapsBtn">📍 Abrir ruta en Google Maps</button>
+      <button id="clearRouteBtn">Limpiar ruta</button>
+      <div id="routeSummary"></div>
+      <ol id="routeList"></ol>
+    </div>
+
+    <div id="clientSection">
+      <h2>📌 Clientes 3 Caminos</h2>
+      <div class="hint">Marca tus clientes actuales en el mapa (se distinguen con un pin azul). Se guardan en este navegador — usa exportar/importar CSV para compartirlos con el equipo.</div>
+      <button id="addClientBtn">+ Agregar cliente (clic en el mapa)</button>
+      <div id="clientForm" style="display:none;">
+        <div class="filter-group"><label>Nombre del cliente</label><input id="cNombre" type="text" placeholder="Ej: Botillería Don Pancho" /></div>
+        <div class="filter-group"><label>Dirección</label><input id="cDireccion" type="text" placeholder="Ej: Av. Irarrázaval 1234" /></div>
+        <div class="filter-group"><label>Teléfono (opcional)</label><input id="cTelefono" type="text" /></div>
+        <div class="filter-group"><label>Notas (opcional)</label><input id="cNotas" type="text" placeholder="Ej: pedido mensual, contacto: Juan" /></div>
+        <button id="saveClientBtn">Guardar cliente</button>
+        <button id="cancelClientBtn">Cancelar</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#ccc;margin-top:12px;">
+        <input type="checkbox" id="showClients" checked /> Mostrar clientes en el mapa
+      </label>
+      <div id="clientCount"></div>
+      <ul id="clientList"></ul>
+      <button id="exportClientsBtn">⬇ Exportar clientes (CSV)</button>
+      <button id="importClientsBtn">⬆ Importar clientes (CSV)</button>
+      <input type="file" id="importClientsInput" accept=".csv" style="display:none;" />
     </div>
   </div>
   <div id="map"></div>
@@ -163,6 +246,319 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 });
 
 render();
+
+// ---------------------------------------------------------------------------
+// PLANIFICADOR DE RUTA EN AUTO POR COMUNA
+// ---------------------------------------------------------------------------
+// Solo se ofrecen comunas de la Región Metropolitana (foco comercial actual)
+const comunasRM = [...new Set(DATA.filter(d => d.region === 'Región Metropolitana').map(d => d.comuna))].sort();
+populateSelect('rComuna', comunasRM);
+
+let routeLayer = L.layerGroup().addTo(map);
+let currentRoute = [];
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+  const dphi = (lat2 - lat1) * Math.PI / 180;
+  const dlmb = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dphi/2)**2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dlmb/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+// Heuristica de vecino mas cercano, partiendo del punto de mayor score
+function nearestNeighborRoute(points) {
+  if (points.length === 0) return [];
+  const remaining = [...points].sort((a, b) => b.score - a.score);
+  const route = [remaining.shift()];
+  let totalKm = 0;
+  while (remaining.length) {
+    const last = route[route.length - 1];
+    remaining.sort((a, b) =>
+      haversineKm(last.lat, last.lon, a.lat, a.lon) - haversineKm(last.lat, last.lon, b.lat, b.lon)
+    );
+    const next = remaining.shift();
+    totalKm += haversineKm(last.lat, last.lon, next.lat, next.lon);
+    route.push(next);
+  }
+  return { route, totalKm };
+}
+
+function numberedIcon(n) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="background:#2e7d32;color:#fff;width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">${n}</div>`,
+    iconSize: [24,24], iconAnchor:[12,12]
+  });
+}
+
+function generarRuta() {
+  const comuna = document.getElementById('rComuna').value;
+  if (!comuna) { alert('Selecciona una comuna primero.'); return; }
+  const prio = document.getElementById('rPrioridad').value;
+  const maxN = parseInt(document.getElementById('rMax').value, 10);
+
+  let pts = DATA.filter(d => d.comuna === comuna && d.region === 'Región Metropolitana');
+  if (prio === 'Alta') pts = pts.filter(d => d.prioridad === 'Alta');
+  if (prio === 'AltaMedia') pts = pts.filter(d => d.prioridad === 'Alta' || d.prioridad === 'Media');
+  pts = pts.sort((a, b) => b.score - a.score).slice(0, maxN);
+
+  if (pts.length === 0) {
+    alert('No hay puntos que cumplan ese filtro en ' + comuna + '.');
+    return;
+  }
+
+  const { route, totalKm } = nearestNeighborRoute(pts);
+  currentRoute = route;
+
+  // limpiar capa de ruta y ocultar marcadores normales mientras se muestra la ruta
+  routeLayer.clearLayers();
+  markersLayer.clearLayers();
+
+  const latlngs = [];
+  route.forEach((r, i) => {
+    const m = L.marker([r.lat, r.lon], { icon: numberedIcon(i + 1) });
+    m.bindPopup(`<b>${i+1}. ${r.nombre}</b><br>${r.direccion ? r.direccion + '<br>' : ''}${r.comuna}<br><i>${r.tipo}</i><br>Score: <b>${r.score}</b> (${r.prioridad})`);
+    routeLayer.addLayer(m);
+    latlngs.push([r.lat, r.lon]);
+  });
+  const poly = L.polyline(latlngs, { color: '#2e7d32', weight: 3, opacity: 0.8, dashArray: '6,6' });
+  routeLayer.addLayer(poly);
+  map.fitBounds(poly.getBounds(), { padding: [40, 40] });
+
+  // resumen
+  const travelMin = Math.round((totalKm / 22) * 60);
+  const visitMin = route.length * 25;
+  const totalHrs = ((travelMin + visitMin) / 60).toFixed(1);
+  document.getElementById('routeSummary').style.display = 'block';
+  document.getElementById('routeSummary').innerHTML =
+    `<b>${route.length}</b> visitas · <b>${totalKm.toFixed(1)} km</b> de traslado · ~<b>${totalHrs} h</b> totales (incluye 25 min/visita)`;
+
+  // listado ordenado
+  const list = document.getElementById('routeList');
+  list.innerHTML = '';
+  route.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="num">${i+1}</span><span><span class="name">${r.nombre}</span><br><span class="addr">${r.direccion || r.comuna}</span></span>`;
+    list.appendChild(li);
+  });
+
+  document.getElementById('gmapsBtn').style.display = 'block';
+  document.getElementById('clearRouteBtn').style.display = 'block';
+  document.getElementById('countShown').textContent = route.length;
+}
+
+function abrirEnGoogleMaps() {
+  if (currentRoute.length === 0) return;
+  // Google Maps Directions URL soporta un numero limitado de waypoints intermedios (~23);
+  // si la ruta es mas larga, se abre solo con los primeros 25 puntos.
+  const pts = currentRoute.slice(0, 25);
+  const origin = `${pts[0].lat},${pts[0].lon}`;
+  const destination = `${pts[pts.length-1].lat},${pts[pts.length-1].lon}`;
+  const waypoints = pts.slice(1, -1).map(p => `${p.lat},${p.lon}`).join('|');
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  window.open(url, '_blank');
+}
+
+function limpiarRuta() {
+  routeLayer.clearLayers();
+  currentRoute = [];
+  document.getElementById('routeSummary').style.display = 'none';
+  document.getElementById('routeList').innerHTML = '';
+  document.getElementById('gmapsBtn').style.display = 'none';
+  document.getElementById('clearRouteBtn').style.display = 'none';
+  render();
+}
+
+document.getElementById('genRouteBtn').addEventListener('click', generarRuta);
+document.getElementById('gmapsBtn').addEventListener('click', abrirEnGoogleMaps);
+document.getElementById('clearRouteBtn').addEventListener('click', limpiarRuta);
+
+// ---------------------------------------------------------------------------
+// CLIENTES 3 CAMINOS (marcados a mano, guardados en localStorage del navegador)
+// ---------------------------------------------------------------------------
+let clientes = [];
+try { clientes = JSON.parse(localStorage.getItem('clientes3caminos') || '[]'); } catch (e) { clientes = []; }
+let addClientMode = false;
+let pendingLatLng = null;
+let clientMarkersLayer = L.layerGroup().addTo(map);
+
+function saveClientes() {
+  try { localStorage.setItem('clientes3caminos', JSON.stringify(clientes)); }
+  catch (e) { alert('No se pudo guardar en este navegador (localStorage no disponible).'); }
+}
+
+function clientIcon() {
+  return L.divIcon({
+    className: '',
+    html: `<div style="background:#1a73e8;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.6);"></div>`,
+    iconSize: [18,18], iconAnchor: [9,18], popupAnchor: [0,-16]
+  });
+}
+
+window.eliminarCliente = function(idx) {
+  if (!confirm('¿Eliminar "' + clientes[idx].nombre + '" de tus clientes?')) return;
+  clientes.splice(idx, 1);
+  saveClientes();
+  renderClientes();
+};
+
+function renderClientes() {
+  clientMarkersLayer.clearLayers();
+  const show = document.getElementById('showClients').checked;
+  document.getElementById('clientCount').textContent =
+    clientes.length + ' cliente(s) guardado(s) en este navegador';
+
+  clientes.forEach((c, idx) => {
+    if (show && !isNaN(c.lat) && !isNaN(c.lon)) {
+      const m = L.marker([c.lat, c.lon], { icon: clientIcon() });
+      m.bindPopup(
+        `<b>📌 ${c.nombre}</b><br>${c.direccion ? c.direccion + '<br>' : ''}` +
+        `${c.telefono ? 'Tel: ' + c.telefono + '<br>' : ''}${c.notas ? c.notas + '<br>' : ''}` +
+        `<button onclick="eliminarCliente(${idx})" style="margin-top:6px;padding:4px 8px;border:none;border-radius:4px;background:#e63946;color:#fff;cursor:pointer;font-size:11px;">Eliminar</button>`
+      );
+      clientMarkersLayer.addLayer(m);
+    }
+  });
+
+  const list = document.getElementById('clientList');
+  list.innerHTML = '';
+  clientes.forEach((c, idx) => {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.textContent = c.nombre;
+    const btn = document.createElement('button');
+    btn.className = 'delClientBtn';
+    btn.textContent = '×';
+    btn.title = 'Eliminar';
+    btn.addEventListener('click', () => eliminarCliente(idx));
+    li.appendChild(span);
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
+function toggleAddMode(forceOff) {
+  addClientMode = forceOff ? false : !addClientMode;
+  const btn = document.getElementById('addClientBtn');
+  btn.textContent = addClientMode ? 'Clic en el mapa para ubicar...' : '+ Agregar cliente (clic en el mapa)';
+  btn.style.background = addClientMode ? '#e63946' : '';
+  map.getContainer().style.cursor = addClientMode ? 'crosshair' : '';
+  if (!addClientMode) {
+    document.getElementById('clientForm').style.display = 'none';
+    pendingLatLng = null;
+  }
+}
+
+document.getElementById('addClientBtn').addEventListener('click', () => toggleAddMode());
+
+map.on('click', (e) => {
+  if (!addClientMode) return;
+  pendingLatLng = e.latlng;
+  document.getElementById('clientForm').style.display = 'block';
+  document.getElementById('cNombre').focus();
+});
+
+document.getElementById('saveClientBtn').addEventListener('click', () => {
+  const nombre = document.getElementById('cNombre').value.trim();
+  if (!nombre) { alert('Ingresa un nombre para el cliente.'); return; }
+  if (!pendingLatLng) { alert('Haz clic en el mapa para marcar la ubicación del cliente.'); return; }
+  clientes.push({
+    nombre,
+    direccion: document.getElementById('cDireccion').value.trim(),
+    telefono: document.getElementById('cTelefono').value.trim(),
+    notas: document.getElementById('cNotas').value.trim(),
+    lat: pendingLatLng.lat,
+    lon: pendingLatLng.lng,
+    fecha: new Date().toISOString().slice(0, 10),
+  });
+  saveClientes();
+  renderClientes();
+  ['cNombre', 'cDireccion', 'cTelefono', 'cNotas'].forEach(id => document.getElementById(id).value = '');
+  toggleAddMode(true);
+});
+
+document.getElementById('cancelClientBtn').addEventListener('click', () => toggleAddMode(true));
+document.getElementById('showClients').addEventListener('change', renderClientes);
+
+function csvEscape(v) {
+  return `"${String(v ?? '').replace(/"/g, '""')}"`;
+}
+
+document.getElementById('exportClientsBtn').addEventListener('click', () => {
+  if (clientes.length === 0) { alert('No hay clientes guardados para exportar todavía.'); return; }
+  const header = ['nombre', 'direccion', 'telefono', 'notas', 'lat', 'lon', 'fecha'];
+  const rows = clientes.map(c => header.map(h => csvEscape(c[h])).join(','));
+  const csv = header.join(',') + '\n' + rows.join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'clientes_3caminos_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+function parseCsvLine(line) {
+  const result = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else cur += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { result.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+document.getElementById('importClientsBtn').addEventListener('click', () => {
+  document.getElementById('importClientsInput').click();
+});
+
+document.getElementById('importClientsInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const text = ev.target.result;
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+    if (lines.length < 2) { alert('El archivo CSV está vacío.'); return; }
+    const header = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+    let added = 0, skipped = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const vals = parseCsvLine(lines[i]);
+      const obj = {};
+      header.forEach((h, idx) => obj[h] = (vals[idx] ?? '').trim());
+      obj.lat = parseFloat(obj.lat);
+      obj.lon = parseFloat(obj.lon);
+      if (!obj.nombre || isNaN(obj.lat) || isNaN(obj.lon)) { skipped++; continue; }
+      const dup = clientes.some(c =>
+        c.nombre.toLowerCase() === obj.nombre.toLowerCase() &&
+        Math.abs(c.lat - obj.lat) < 0.0005 && Math.abs(c.lon - obj.lon) < 0.0005
+      );
+      if (dup) { skipped++; continue; }
+      clientes.push(obj);
+      added++;
+    }
+    saveClientes();
+    renderClientes();
+    alert(`Importación completa: ${added} cliente(s) agregado(s), ${skipped} omitido(s) (duplicados o incompletos).`);
+    e.target.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+renderClientes();
 </script>
 </body>
 </html>
